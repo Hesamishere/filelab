@@ -23,7 +23,10 @@
     return { root, q, say: (m, type='') => { q('.tl-msg').textContent=m; q('.tl-msg').className='tl-msg '+type; } };
   };
   const preview = (q, file, img) => {
-    q('.tl-preview').innerHTML = `<div class="tl-item"><img class="thumb" src="${img.src}" alt="Image preview"><div class="tl-grow"><b>${esc(file.name)}</b><div class="muted">${img.naturalWidth} × ${img.naturalHeight} · ${fmtSize(file.size)}</div></div></div>`;
+    const url = URL.createObjectURL(file);
+    q('.tl-preview').innerHTML = `<div class="tl-item"><img class="thumb" src="${url}" alt="Image preview"><div class="tl-grow"><b>${esc(file.name)}</b><div class="muted">${img.naturalWidth} × ${img.naturalHeight} · ${fmtSize(file.size)}</div></div></div>`;
+    const el = q('.tl-preview img');
+    if (el) el.addEventListener('load', () => URL.revokeObjectURL(url), { once: true });
   };
   const output = async (ctx, file, canvas, format, quality, suffix='') => {
     const spec = TYPES[format], blob = await canvasBlob(canvas, spec.mime, quality);
