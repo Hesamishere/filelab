@@ -45,9 +45,9 @@
     mount(root) {
       let file=null;
       const c=make(root,'.pdf,application/pdf',false,'Choose a PDF file',f=>{file=f[0];c.setFiles([file]);c.say('Enter the new page order below.');});
-      c.q('.tl').insertAdjacentHTML('beforeend',`<label>New page order <input data-order type="text" value="1, 2, 3" placeholder="Example: 3, 1, 2"></label><p class="muted">List every page number in the desired order. Repeating a number duplicates that page.</p>`);
+      c.q('.tl').insertAdjacentHTML('beforeend',`<label>New page order <input data-order type="text" value="" placeholder="Blank = keep all pages; example: 3, 1, 2"></label><p class="muted">List every page number in the desired order. Repeating a number duplicates that page.</p>`);
       c.q('[data-run]').textContent='Reorder pages';
-      c.q('[data-run]').addEventListener('click',async()=>{try{if(!file)return;c.q('[data-run]').disabled=true;const {PDFDocument}=requirePdf();const src=await PDFDocument.load(await readBuffer(file));const total=src.getPageCount();const nums=c.q('[data-order]').value.split(',').map(s=>s.trim()).filter(Boolean).map(Number);if(!nums.length||nums.some(n=>!Number.isInteger(n)||n<1||n>total))throw new Error(`Enter page numbers from 1 to ${total}.`);const out=await PDFDocument.create();const pages=await out.copyPages(src,nums.map(n=>n-1));pages.forEach(p=>out.addPage(p));savePdf(await out.save(),'filelab-reordered.pdf');c.say('Reordered PDF is ready.','ok');}catch(e){c.say(e.message||'Could not reorder this PDF.','err');}finally{c.q('[data-run]').disabled=!file;}});
+      c.q('[data-run]').addEventListener('click',async()=>{try{if(!file)return;c.q('[data-run]').disabled=true;const {PDFDocument}=requirePdf();const src=await PDFDocument.load(await readBuffer(file));const total=src.getPageCount();const orderText=c.q('[data-order]').value.trim();const nums=orderText?orderText.split(',').map(s=>s.trim()).filter(Boolean).map(Number):Array.from({length:total},(_,i)=>i+1);if(!nums.length||nums.some(n=>!Number.isInteger(n)||n<1||n>total))throw new Error(`Enter page numbers from 1 to ${total}.`);const out=await PDFDocument.create();const pages=await out.copyPages(src,nums.map(n=>n-1));pages.forEach(p=>out.addPage(p));savePdf(await out.save(),'filelab-reordered.pdf');c.say('Reordered PDF is ready.','ok');}catch(e){c.say(e.message||'Could not reorder this PDF.','err');}finally{c.q('[data-run]').disabled=!file;}});
     }
   });
 
@@ -68,7 +68,7 @@
       let files=[];
       const c=make(root,'',true,'Choose files to add to a ZIP archive',f=>{files=f;c.setFiles(files);c.say('Ready to create your ZIP archive.');});
       c.q('[data-run]').textContent='Create ZIP';
-      c.q('[data-run]').addEventListener('click',async()=>{try{if(!window.JSZip)throw new Error('ZIP engine could not load. Check your connection and reload FileLab.');c.q('[data-run]').disabled=true;c.say('Creating ZIP…');const zip=new JSZip();files.forEach(f=>zip.file(f.name,f));const blob=await zip.generateAsync({type:'blob',compression:'DEFLATE',compressionOptions:{level:6}});download(blob,'filelab-archive.zip');c.say(`ZIP ready · ${fmtSize(blob.size)}.`,'ok');}catch(e){c.say(e.message||'Could not create ZIP.','err');}finally{c.q('[data-run]').disabled=!files.length;}});
+      c.q('[data-run]').addEventListener('click',async()=>{try{if(!window.JSZip)throw new Error('ZIP engine could not load. Check your connection and reload FileLab.');c.q('[data-run]').disabled=true;c.say('Creating ZIP…');const zip=new JSZip();files.forEach((f,i)=>zip.file(`${String(i+1).padStart(3,'0')}-${f.name}`,f));const blob=await zip.generateAsync({type:'blob',compression:'DEFLATE',compressionOptions:{level:6}});download(blob,'filelab-archive.zip');c.say(`ZIP ready · ${fmtSize(blob.size)}.`,'ok');}catch(e){c.say(e.message||'Could not create ZIP.','err');}finally{c.q('[data-run]').disabled=!files.length;}});
     }
   });
 })();
