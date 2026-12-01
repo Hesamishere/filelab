@@ -160,3 +160,11 @@ html.telegram-mini-app body {
     padding-right: max(12px, var(--tg-content-safe-area-inset-right, 0px));
   }
 }
+
+/* Inputs used by the additional image, PDF and ZIP tools */
+.tl input:not([type="checkbox"]):not([type="range"]){min-width:0;max-width:100%;padding:9px 12px;border-radius:12px;border:1px solid var(--glass-b);background:var(--glass);color:var(--text);font:inherit}
+.tl input[type="number"]{width:110px}
+.tl input[type="text"]{width:min(100%,360px)}
+.tl input[type="range"]{accent-color:var(--a);max-width:180px}
+.tl input[type="checkbox"]{accent-color:var(--a)}
+.tl-preview{min-width:0}
