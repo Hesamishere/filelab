@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>FileLab – Online File Toolkit</title>
 <meta name="description" content="FileLab: image, PDF and file tools that run in your browser.">
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="css/style.css">
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('filelab.theme')||'dark'}catch(e){}</script>
@@ -41,7 +42,8 @@
     <main>
       <section class="hero glass">
         <h1>Image, PDF and file tools in one quiet workspace.</h1>
-        <p>FileLab is built to run entirely in your browser, with no accounts and no servers. This first version ships the dashboard; each tool is marked until it goes live.</p>
+        <p id="telegramGreeting" class="telegram-greeting" hidden></p>
+        <p>Convert images, inspect file metadata, and generate SHA-256 hashes — entirely in your browser. Your files stay on your device.</p>
         <div class="hero-actions">
           <button class="btn primary" id="browseBtn">Browse tools</button>
           <button class="btn" id="heroPick">Select files</button>
@@ -80,7 +82,7 @@
         <div class="recent" id="recentList"></div>
       </section>
     </main>
-    <footer>FileLab v0.2 · HTML, CSS and vanilla JavaScript</footer>
+    <footer>FileLab v0.3 · Telegram Mini App · HTML, CSS and vanilla JavaScript</footer>
   </div>
 </div>
 
