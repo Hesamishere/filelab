@@ -43,7 +43,7 @@
     { id: 'pdf-rotator', name: 'PDF Rotator', cat: 'pdf', icon: 'rotate', desc: 'Rotate single pages or a whole PDF.' },
     { id: 'file-inspector', name: 'File Inspector', cat: 'file', icon: 'inspect', desc: 'View a file’s type, size and metadata.' },
     { id: 'zip-creator', name: 'ZIP Creator', cat: 'file', icon: 'zip', desc: 'Bundle multiple files into one ZIP archive.' },
-    { id: 'hash-generator', name: 'Hash Generator', cat: 'file', icon: 'hash', desc: 'Generate SHA-256 and other checksums for a file.' }
+    { id: 'hash-generator', name: 'Hash Generator', cat: 'file', icon: 'hash', desc: 'Generate a SHA-256 hash for text or files.' }
   ];
 
   /* ---------- Helpers ---------- */
@@ -213,6 +213,66 @@
   $('#clearFiles').addEventListener('click', () => { state.files = []; renderFiles(); });
   $('#heroPick').addEventListener('click', () => input.click());
 
+  /* ---------- Telegram Mini App ---------- */
+  function initTelegramMiniApp() {
+    const tg = window.Telegram && window.Telegram.WebApp;
+    if (!tg) return;
+
+    document.documentElement.classList.add('telegram-mini-app');
+
+    const applyTelegramTheme = () => {
+      const p = tg.themeParams || {};
+      const style = document.documentElement.style;
+      const setColor = (name, value) => {
+        if (typeof value === 'string' && window.CSS && CSS.supports('color', value)) {
+          style.setProperty(name, value);
+        }
+      };
+      setColor('--bg', p.bg_color);
+      setColor('--text', p.text_color);
+      setColor('--muted', p.hint_color);
+      setColor('--a', p.button_color || p.link_color);
+      setColor('--b', p.link_color || p.button_color);
+      setColor('--glass', p.secondary_bg_color);
+      if (p.text_color && window.CSS && CSS.supports('color', `color-mix(in srgb, ${p.text_color} 16%, transparent)`)) {
+        style.setProperty('--glass-b', `color-mix(in srgb, ${p.text_color} 16%, transparent)`);
+        style.setProperty('--hover', `color-mix(in srgb, ${p.text_color} 9%, transparent)`);
+      }
+      try {
+        if (p.bg_color && typeof tg.setBackgroundColor === 'function') tg.setBackgroundColor(p.bg_color);
+        if ((p.header_bg_color || p.bg_color) && typeof tg.setHeaderColor === 'function') {
+          tg.setHeaderColor(p.header_bg_color || p.bg_color);
+        }
+      } catch { /* Older Telegram clients may not support these methods. */ }
+    };
+
+    const syncViewport = () => {
+      const height = Number(tg.viewportStableHeight || tg.viewportHeight);
+      if (Number.isFinite(height) && height > 0) {
+        document.documentElement.style.setProperty('--tg-viewport-stable-height', `${height}px`);
+      }
+    };
+
+    applyTelegramTheme();
+    syncViewport();
+    if (typeof tg.onEvent === 'function') {
+      tg.onEvent('themeChanged', applyTelegramTheme);
+      tg.onEvent('viewportChanged', syncViewport);
+    }
+
+    // initDataUnsafe is used only for a non-sensitive greeting, never for authentication.
+    const firstName = tg.initDataUnsafe && tg.initDataUnsafe.user && tg.initDataUnsafe.user.first_name;
+    const greeting = $('#telegramGreeting');
+    if (greeting && typeof firstName === 'string' && firstName.trim()) {
+      greeting.textContent = `Welcome, ${firstName.trim()}`;
+      greeting.hidden = false;
+    }
+
+    try { if (typeof tg.expand === 'function') tg.expand(); } catch { /* Ignore unsupported clients. */ }
+    try { if (typeof tg.ready === 'function') tg.ready(); } catch { /* Ignore unsupported clients. */ }
+  }
+
   /* ---------- Init ---------- */
   renderTools(); renderRecents(); renderFiles();
+  initTelegramMiniApp();
 })();
