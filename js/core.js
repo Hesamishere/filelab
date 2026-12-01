@@ -25,9 +25,43 @@
     const r = new FileReader(); r.onload = () => res(r.result); r.onerror = () => rej(r.error); r.readAsArrayBuffer(file);
   });
   function download(blob, name) {
-    const url = URL.createObjectURL(blob), a = document.createElement('a');
-    a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 1500);
+    const url = URL.createObjectURL(blob);
+    const inTelegram = !!(window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.initData);
+    const release = () => setTimeout(() => URL.revokeObjectURL(url), 60000);
+    const fallback = () => {
+      // Telegram's native downloadFile API requires a public HTTPS URL.
+      // FileLab outputs are local Blob URLs, so open the local result instead.
+      let opened = null;
+      try { opened = window.open(url, '_blank', 'noopener'); } catch { /* WebView may block popups. */ }
+      if (!opened) {
+        const a = document.createElement('a');
+        a.href = url; a.download = name; a.target = '_blank'; a.rel = 'noopener';
+        document.body.appendChild(a); a.click(); a.remove();
+      }
+      release();
+    };
+
+    if (inTelegram && typeof navigator.share === 'function' && typeof navigator.canShare === 'function') {
+      try {
+        const file = new File([blob], name, { type: blob.type || 'application/octet-stream' });
+        if (navigator.canShare({ files: [file] })) {
+          // Call share immediately from the user's click so the WebView keeps user activation.
+          navigator.share({ files: [file], title: name }).catch(err => {
+            if (!err || err.name !== 'AbortError') fallback();
+            else release();
+          });
+          return;
+        }
+      } catch { /* Use the WebView fallback below. */ }
+    }
+
+    if (inTelegram) fallback();
+    else {
+      const a = document.createElement('a');
+      a.href = url; a.download = name;
+      document.body.appendChild(a); a.click(); a.remove();
+      release();
+    }
   }
   function dropzone({ accept = '', multiple = false, label, onFiles }) {
     const el = document.createElement('div');
