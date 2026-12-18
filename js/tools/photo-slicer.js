@@ -24,8 +24,9 @@
             <label>Columns <select data-cols><option>2</option><option selected>3</option><option>4</option><option>5</option></select></label>
             <label>Rows <select data-rows><option>1</option><option>2</option><option selected>3</option><option>4</option><option>5</option><option>6</option></select></label>
             <label>Order <select data-order><option value="row">Left to right</option><option value="column">Top to bottom</option></select></label>
-            <label>Border <input data-border type="range" min="0" max="20" value="3"></label>
-            <label>Border color <input data-border-color type="color" value="#000000"></label>
+            <label>Border mode <select data-border-mode><option value="native" selected>Telegram Native</option><option value="custom">Custom Border</option></select></label>
+            <label>Border thickness <input data-border type="range" min="1" max="20" value="3" disabled></label>
+            <label>Border color <input data-border-color type="color" value="#000000" disabled></label>
           </div>
           <p class="muted">Each tile keeps its exact place in the original image. Publish in the numbered order.</p>
           <div class="ps-preview" data-preview><div class="ps-empty">Your image preview will appear here.</div></div>
@@ -52,7 +53,8 @@
         clearTiles();
         const cols = +q('[data-cols]').value, rows = +q('[data-rows]').value;
         const order = q('[data-order]').value;
-        const borderWidth = +q('[data-border]').value;
+        const customBorder = q('[data-border-mode]').value === 'custom';
+        const borderWidth = customBorder ? +q('[data-border]').value : 0;
         const borderColor = q('[data-border-color]').value;
         const preview = q('[data-preview]');
         preview.innerHTML = '';
@@ -115,6 +117,13 @@
         label: 'Choose a photo to split', accept: 'image/*',
         onFiles: list => chooseImage(list[0])
       }));
+      const updateBorderControls = () => {
+        const custom = q('[data-border-mode]').value === 'custom';
+        q('[data-border]').disabled = !custom;
+        q('[data-border-color]').disabled = !custom;
+        build();
+      };
+      q('[data-border-mode]').addEventListener('change', updateBorderControls);
       ['[data-cols]', '[data-rows]', '[data-order]', '[data-border]', '[data-border-color]'].forEach(sel => {
         q(sel).addEventListener('input', build);
         q(sel).addEventListener('change', build);
