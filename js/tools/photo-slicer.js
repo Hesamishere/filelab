@@ -44,7 +44,7 @@
         q('[data-files]').innerHTML = '';
         q('[data-zip]').disabled = q('[data-pieces]').disabled = true;
       };
-      const numberFor = (x, y, cols, rows, order) => order === 'column' ? x * rows + y + 1 : y * cols + x + 1;
+      const numberFor = (x, y, cols, rows, order) => cols * rows - (order === 'column' ? x * rows + y : y * cols + x);
       async function build() {
         if (!img || !file) return;
         clearTiles();
