@@ -30,6 +30,11 @@
           </div>
           <p class="muted">Each tile keeps its exact place in the original image. Publish in the numbered order.</p>
           <div class="ps-preview" data-preview><div class="ps-empty">Your image preview will appear here.</div></div>
+          <div class="ps-telegram-wrap">
+            <div class="ps-telegram-heading"><strong>Telegram Grid Preview</strong><span class="muted">Approximate profile view</span></div>
+            <div class="ps-telegram-grid" data-telegram-preview><div class="ps-empty">Upload a photo to preview your profile grid.</div></div>
+            <p class="muted ps-hint">Shows the tiles in profile order with simulated Telegram spacing. Telegram may crop thumbnails differently depending on its app version and layout.</p>
+          </div>
           <div class="ps-summary muted" data-summary></div>
           <p class="tl-msg" role="status" aria-live="polite"></p>
           <div class="tl-actions">
@@ -42,9 +47,10 @@
       let file = null, img = null, tiles = [], objectUrl = null;
       const say = (message, type = '') => { q('.tl-msg').textContent = message; q('.tl-msg').className = 'tl-msg ' + type; };
       const clearTiles = () => {
-        tiles.forEach(t => URL.revokeObjectURL(t.url));
+        tiles.forEach(t => { if (t.previewUrl) URL.revokeObjectURL(t.previewUrl); });
         tiles = [];
         q('[data-files]').innerHTML = '';
+        q('[data-telegram-preview]').innerHTML = '<div class="ps-empty">Preparing Telegram grid preview…</div>';
         q('[data-zip]').disabled = q('[data-pieces]').disabled = true;
       };
       const numberFor = (x, y, cols, rows, order) => cols * rows - (order === 'column' ? x * rows + y : y * cols + x);
@@ -95,6 +101,23 @@
               name: `${safeName(file.name)}-${String(numberFor(x, y, cols, rows, order)).padStart(2, '0')}.jpg` });
           }
           tiles.sort((a, b) => a.number - b.number);
+          const telegramGrid = q('[data-telegram-preview]');
+          telegramGrid.innerHTML = '';
+          telegramGrid.style.gridTemplateColumns = `repeat(${cols}, minmax(0, 1fr))`;
+          tiles.slice().sort((a, b) => a.y - b.y || a.x - b.x).forEach(tile => {
+            tile.previewUrl = URL.createObjectURL(tile.blob);
+            const cell = document.createElement('div');
+            cell.className = 'ps-telegram-cell';
+            const image = document.createElement('img');
+            image.src = tile.previewUrl;
+            image.alt = `Tile ${tile.number}`;
+            image.loading = 'lazy';
+            const number = document.createElement('span');
+            number.className = 'ps-telegram-number';
+            number.textContent = tile.number;
+            cell.append(image, number);
+            telegramGrid.append(cell);
+          });
           q('[data-files]').innerHTML = tiles.map(t => `<div class="ps-file"><span class="ps-number">${t.number}</span><span>${esc(t.name)}</span><small>${fmtSize(t.blob.size)}</small></div>`).join('');
           q('[data-zip]').disabled = q('[data-pieces]').disabled = false;
           say('Tiles are ready. Download the ZIP or save them one by one.', 'ok');
