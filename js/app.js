@@ -37,6 +37,7 @@
     { id: 'image-compressor', name: 'Image Compressor', cat: 'image', icon: 'compress', desc: 'Reduce image file size with adjustable quality.' },
     { id: 'image-resizer', name: 'Image Resizer', cat: 'image', icon: 'resize', desc: 'Change image dimensions by pixels or percentage.' },
     { id: 'image-cropper', name: 'Image Cropper', cat: 'image', icon: 'crop', desc: 'Trim an image to the area you choose.' },
+    { id: 'photo-slicer', name: 'Photo Slicer for Telegram Stories', cat: 'image', icon: 'split', desc: 'Split one large photo into numbered tiles for a seamless Telegram profile grid.' },
     { id: 'pdf-merger', name: 'PDF Merger', cat: 'pdf', icon: 'merge', desc: 'Combine several PDFs into one document.' },
     { id: 'pdf-splitter', name: 'PDF Splitter', cat: 'pdf', icon: 'split', desc: 'Split a PDF by page range into separate files.' },
     { id: 'pdf-organizer', name: 'PDF Organizer', cat: 'pdf', icon: 'organize', desc: 'Reorder, remove or extract pages in a PDF.' },
