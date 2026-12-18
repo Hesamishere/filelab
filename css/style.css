@@ -183,3 +183,14 @@ html.telegram-mini-app body {
 .ps-file small{color:var(--muted);white-space:nowrap}
 .ps-number{display:grid;place-items:center;width:25px;height:25px;flex:none;border-radius:8px;background:linear-gradient(135deg,var(--a),var(--b));color:#fff;font-weight:800}
 @media(max-width:520px){.ps-controls{align-items:stretch}.ps-controls label{flex:1;justify-content:space-between}.ps-controls select{max-width:110px}.ps-cell{min-height:24px}.ps-preview{padding:6px}}
+
+/* Telegram profile grid preview */
+.ps-telegram-wrap{display:grid;gap:10px;padding:14px;border:1px solid var(--glass-b);border-radius:16px;background:var(--glass)}
+.ps-telegram-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.ps-telegram-heading strong{font-size:.98rem}
+.ps-telegram-heading span,.ps-hint{font-size:.78rem}
+.ps-telegram-grid{display:grid;gap:4px;width:min(100%,520px);margin:0 auto;overflow:hidden;border-radius:12px;background:#111}
+.ps-telegram-cell{position:relative;min-width:0;aspect-ratio:1;overflow:hidden;background:#222}
+.ps-telegram-cell img{display:block;width:100%;height:100%;object-fit:cover}
+.ps-telegram-number{position:absolute;right:5px;bottom:5px;display:grid;place-items:center;min-width:22px;height:22px;padding:0 5px;border-radius:7px;background:rgba(0,0,0,.62);color:#fff;font-size:11px;font-weight:700}
+.ps-hint{margin:0;line-height:1.5}
