@@ -24,6 +24,8 @@
             <label>Columns <select data-cols><option>2</option><option selected>3</option><option>4</option><option>5</option></select></label>
             <label>Rows <select data-rows><option>1</option><option>2</option><option selected>3</option><option>4</option><option>5</option><option>6</option></select></label>
             <label>Order <select data-order><option value="row">Left to right</option><option value="column">Top to bottom</option></select></label>
+            <label>Border <input data-border type="range" min="0" max="20" value="3"></label>
+            <label>Border color <input data-border-color type="color" value="#000000"></label>
           </div>
           <p class="muted">Each tile keeps its exact place in the original image. Publish in the numbered order.</p>
           <div class="ps-preview" data-preview><div class="ps-empty">Your image preview will appear here.</div></div>
@@ -50,6 +52,8 @@
         clearTiles();
         const cols = +q('[data-cols]').value, rows = +q('[data-rows]').value;
         const order = q('[data-order]').value;
+        const borderWidth = +q('[data-border]').value;
+        const borderColor = q('[data-border-color]').value;
         const preview = q('[data-preview]');
         preview.innerHTML = '';
         const grid = document.createElement('div');
@@ -63,6 +67,8 @@
           const cell = document.createElement('span');
           cell.textContent = numberFor(x, y, cols, rows, order);
           cell.className = 'ps-cell';
+          cell.style.borderWidth = `${borderWidth}px`;
+          cell.style.borderColor = borderColor;
           grid.append(cell);
         }
         preview.append(grid);
@@ -77,6 +83,11 @@
             const ey = Math.round((y + 1) * img.naturalHeight / rows);
             canvas.width = ex - sx; canvas.height = ey - sy;
             ctx.drawImage(img, sx, sy, ex - sx, ey - sy, 0, 0, canvas.width, canvas.height);
+            if (borderWidth > 0) {
+              ctx.strokeStyle = borderColor;
+              ctx.lineWidth = borderWidth;
+              ctx.strokeRect(0, 0, canvas.width, canvas.height);
+            }
             const blob = await canvasBlob(canvas);
             tiles.push({ x, y, number: numberFor(x, y, cols, rows, order), blob,
               name: `${safeName(file.name)}-${String(numberFor(x, y, cols, rows, order)).padStart(2, '0')}.jpg` });
@@ -104,7 +115,10 @@
         label: 'Choose a photo to split', accept: 'image/*',
         onFiles: list => chooseImage(list[0])
       }));
-      ['[data-cols]', '[data-rows]', '[data-order]'].forEach(sel => q(sel).addEventListener('change', build));
+      ['[data-cols]', '[data-rows]', '[data-order]', '[data-border]', '[data-border-color]'].forEach(sel => {
+        q(sel).addEventListener('input', build);
+        q(sel).addEventListener('change', build);
+      });
       q('[data-zip]').addEventListener('click', async () => {
         if (!tiles.length || !window.JSZip) return say('ZIP support is unavailable. Reload the page and try again.', 'err');
         const button = q('[data-zip]'); button.disabled = true;
