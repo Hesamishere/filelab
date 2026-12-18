@@ -153,6 +153,7 @@
                 ctx.strokeRect(borderWidth / 2, borderWidth / 2, canvas.width - borderWidth, canvas.height - borderWidth);
               }
               const blob = await toBlob(canvas);
+              if (token !== buildToken) return;
               const number = publishNumber(x, y, cols, rows);
               const tile = { x, y, number, blob, name: `${baseName(file.name)}-${String(number).padStart(2, '0')}.jpg` };
               tiles.push(tile);
