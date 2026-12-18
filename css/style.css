@@ -168,3 +168,18 @@ html.telegram-mini-app body {
 .tl input[type="range"]{accent-color:var(--a);max-width:180px}
 .tl input[type="checkbox"]{accent-color:var(--a)}
 .tl-preview{min-width:0}
+
+/* ---- Telegram Photo Slicer ---- */
+.photo-slicer{gap:16px}
+.ps-controls{padding:12px;border:1px solid var(--glass-b);border-radius:14px;background:var(--glass)}
+.ps-preview{min-width:0;padding:12px;border:1px solid var(--glass-b);border-radius:16px;background:rgba(0,0,0,.12)}
+.ps-empty{padding:34px 12px;text-align:center;color:var(--muted)}
+.ps-grid{display:grid;width:min(100%,620px);margin:0 auto;overflow:hidden;border-radius:8px;background-position:center;background-repeat:no-repeat;box-shadow:0 10px 30px rgba(0,0,0,.22)}
+.ps-cell{display:grid;place-items:center;min-width:0;min-height:36px;border:1px solid rgba(255,255,255,.92);background:rgba(12,18,38,.12);color:#fff;font-size:clamp(.72rem,2vw,1rem);font-weight:800;text-shadow:0 1px 5px #000,0 1px 2px #000}
+.ps-summary{font-size:.88rem}
+.ps-files{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:7px}
+.ps-file{display:flex;align-items:center;gap:9px;min-width:0;padding:9px 11px;border:1px solid var(--glass-b);border-radius:11px;background:var(--glass);font-size:.84rem}
+.ps-file span:nth-child(2){min-width:0;flex:1;overflow-wrap:anywhere}
+.ps-file small{color:var(--muted);white-space:nowrap}
+.ps-number{display:grid;place-items:center;width:25px;height:25px;flex:none;border-radius:8px;background:linear-gradient(135deg,var(--a),var(--b));color:#fff;font-weight:800}
+@media(max-width:520px){.ps-controls{align-items:stretch}.ps-controls label{flex:1;justify-content:space-between}.ps-controls select{max-width:110px}.ps-cell{min-height:24px}.ps-preview{padding:6px}}
